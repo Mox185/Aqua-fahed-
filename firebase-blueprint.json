@@ -1,0 +1,68 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "Drinking water product details",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "category": { "type": "string", "enum": ["gallons", "cases", "bottles"] },
+        "price": { "type": "number" },
+        "imageUrl": { "type": "string" },
+        "description": { "type": "string" },
+        "isAvailable": { "type": "boolean" },
+        "stock": { "type": "integer" }
+      },
+      "required": ["name", "category", "price", "isAvailable", "stock"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer water order",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string" },
+        "userId": { "type": "string" },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "productId": { "type": "string" },
+              "quantity": { "type": "integer" },
+              "unitPrice": { "type": "number" }
+            }
+          }
+        },
+        "totalAmount": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "out_for_delivery", "delivered"] },
+        "deliveryAddress": { "type": "object", "description": "GeoPoint equivalent" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "driverId": { "type": "string" }
+      },
+      "required": ["userId", "items", "totalAmount", "status", "createdAt"]
+    },
+    "DriverLocation": {
+      "title": "Driver Location",
+      "description": "Real-time driver tracking data",
+      "type": "object",
+      "properties": {
+        "driver_lat": { "type": "number" },
+        "driver_lng": { "type": "number" },
+        "last_updated": { "type": "number" },
+        "driver_name": { "type": "string" },
+        "estimated_minutes": { "type": "integer" }
+      }
+    }
+  },
+  "firestore": {
+    "/products": {
+      "schema": "Product",
+      "description": "Product catalog"
+    },
+    "/orders": {
+      "schema": "Order",
+      "description": "Order history"
+    }
+  }
+}

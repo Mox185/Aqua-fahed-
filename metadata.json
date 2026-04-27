@@ -1,0 +1,6 @@
+{
+  "name": "Aqua Fahed",
+  "description": "Premium water delivery service in Kuwait. Order gallons, cases, and bottles of fresh water directly to your doorstep.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["Firebase Auth", "Firestore", "Realtime Database", "Google Maps"]
+}

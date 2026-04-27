@@ -1,0 +1,49 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global Helpers
+    function isSignedIn() { return request.auth != null; }
+    function isAdmin() { 
+      return isSignedIn() && request.auth.token.email == 'x14x002@gmail.com';
+    }
+    function isOwner(userId) { return isSignedIn() && request.auth.uid == userId; }
+
+    // --- PRODUCTS ---
+    match /products/{productId} {
+      // Allow public read access to the product catalog
+      allow get, list: if true;
+      // Only admins can modify products
+      allow write: if isAdmin();
+    }
+    
+    match /products/{document=**} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // --- ORDERS ---
+    match /orders/{orderId} {
+      // Allow creation if the userId in the data matches the authenticated user
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      
+      // Allow reading/listing if the user is the owner or an admin
+      // Note: We use resource.data.userId for list operations
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow get: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      
+      // Allow updates/deletes only for admins or specific owner conditions
+      allow update: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow delete: if isAdmin();
+    }
+
+    // --- ADMIN ACCESS CATCH-ALL ---
+    match /{document=**} {
+      allow read, write: if isAdmin();
+    }
+  }
+}
